@@ -452,6 +452,8 @@ export interface NotificationPreferences {
   messages: boolean;
 }
 
+export type AccountStatus = 'Aktif' | 'Nonaktif' | 'Menunggu Aktivasi';
+
 export interface UserAccount {
   id: string;
   username: string;
@@ -460,8 +462,22 @@ export interface UserAccount {
   email: string;
   role: UserRole;
   isActive: boolean;
+  status?: AccountStatus;
   linkedStudentId?: string;
+  linkedStudentIds?: string[]; // Mendukung orang tua dengan banyak anak (Fitur 112)
   linkedTeacherId?: string;
+  nip?: string;
+  subject?: string;
+  nis?: string;
+  nisn?: string;
+  gender?: 'L' | 'P';
+  className?: string;
+  homeroomTeacher?: string;
+  childName?: string;
+  childNis?: string;
+  familyRelation?: 'Ayah' | 'Ibu' | 'Wali';
+  mustChangePassword?: boolean;
+  lastLoginAt?: string;
   phone?: string;
   address?: string;
   photoUrl?: string;

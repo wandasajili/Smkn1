@@ -3,13 +3,6 @@ import { Eye, EyeOff, Lock, Moon, Sun, User, AlertCircle, ShieldAlert } from 'lu
 import { useApp } from '../context/AppContext';
 import { useToast } from './ToastProvider';
 
-const DEMO_ACCOUNTS = [
-  { role: 'Admin', username: 'admin', password: 'password123', desc: 'Akses seluruh modul' },
-  { role: 'Guru', username: 'guru', password: 'password123', desc: 'Jadwal, absensi, nilai, berita' },
-  { role: 'Siswa', username: 'siswa', password: 'password123', desc: 'Jadwal, nilai, perpus, kuis' },
-  { role: 'Orang Tua', username: 'ortu', password: 'password123', desc: 'Pantau anak & pesan guru' },
-];
-
 export default function LoginScreen() {
   const { login, lockoutRemainingSec, theme, toggleTheme } = useApp();
   const { showToast } = useToast();
@@ -35,12 +28,6 @@ export default function LoginScreen() {
     } else {
       showToast('Berhasil masuk ke Sistem Informasi SMPN 1.', 'success');
     }
-  };
-
-  const fillDemo = (u: string, p: string) => {
-    setUsername(u);
-    setPassword(p);
-    setErrorMsg('');
   };
 
   return (
@@ -182,30 +169,6 @@ export default function LoginScreen() {
               </button>
             </form>
 
-            {/* Quick Demo Accounts */}
-            <div className="mt-6 pt-6 border-t border-slate-200 dark:border-slate-800">
-              <p className="text-xs font-semibold text-slate-600 dark:text-slate-300 mb-3">
-                Akun Demo Cepat (klik untuk mengisi)
-              </p>
-              <div className="grid grid-cols-2 gap-2">
-                {DEMO_ACCOUNTS.map(acc => (
-                  <button
-                    key={acc.username}
-                    type="button"
-                    onClick={() => fillDemo(acc.username, acc.password)}
-                    className="text-left p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-primary-400 dark:hover:border-primary-500 hover:bg-primary-50/50 dark:hover:bg-primary-700/10 transition-colors cursor-pointer"
-                  >
-                    <div className="text-xs font-bold text-slate-800 dark:text-slate-100">{acc.role}</div>
-                    <div className="text-[11px] font-mono text-primary-600 dark:text-primary-400 mt-0.5">
-                      {acc.username}
-                    </div>
-                  </button>
-                ))}
-              </div>
-              <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-3 leading-relaxed">
-                Password default demo: <span className="font-mono text-slate-600 dark:text-slate-300">password123</span>. Autentikasi ini berjalan lokal di browser (localStorage) sebagai simulasi demo, bukan untuk keamanan produksi.
-              </p>
-            </div>
           </div>
         </div>
       </div>

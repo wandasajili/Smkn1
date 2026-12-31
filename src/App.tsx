@@ -10,6 +10,7 @@ import { GlobalLoadingScreen } from './components/GlobalLoadingScreen';
 import { CommandPalette } from './components/CommandPalette';
 import { NotFoundView } from './components/NotFoundView';
 import { InteractiveOnboarding } from './components/InteractiveOnboarding';
+import { ForcePasswordChangeModal } from './components/ForcePasswordChangeModal';
 import { ModuleId } from './types';
 
 // Existing Modules (Features 1–30)
@@ -249,6 +250,7 @@ function AppShell() {
           <InteractiveOnboarding />
         </motion.div>
       )}
+      {currentUser && <ForcePasswordChangeModal />}
     </>
   );
 }

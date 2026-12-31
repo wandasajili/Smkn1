@@ -332,7 +332,7 @@ interface AppContextValue {
   isLoggingOut: boolean;
   loginAttempts: number;
   lockoutRemainingSec: number;
-  login: (username: string, password: string) => { ok: boolean; error?: string };
+  login: (username: string, password: string) => { ok: boolean; error?: string; mustChangePassword?: boolean };
   logout: () => void;
 
   // Bookmarks
@@ -584,6 +584,7 @@ interface AppContextValue {
   addUserAccount: (data: Omit<UserAccount, 'id' | 'createdAt'>) => { ok: boolean; error?: string };
   updateUserAccount: (id: string, data: Partial<Omit<UserAccount, 'id' | 'createdAt'>>) => { ok: boolean; error?: string };
   deleteUserAccount: (id: string) => { ok: boolean; error?: string };
+  resetUserPassword: (id: string, tempPassword: string) => { ok: boolean; error?: string };
 
   exportBackupSnapshot: () => AppDataSnapshot;
   importBackupSnapshot: (rawJson: string) => { ok: boolean; error?: string };
@@ -700,7 +701,42 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   }, []);
 
   // Entities
-  const [users, setUsers] = useState<UserAccount[]>(() => readStorage(STORAGE_KEYS.users, INITIAL_USERS));
+  const [users, setUsers] = useState<UserAccount[]>(() => {
+    let loaded = readStorage<UserAccount[]>(STORAGE_KEYS.users, INITIAL_USERS);
+    try {
+      const migratedFlag = 'smpn1_pw_migrated_admin123';
+      if (!localStorage.getItem(migratedFlag)) {
+        loaded = loaded.map(u => ({ ...u, password: 'admin@123', mustChangePassword: false }));
+        localStorage.setItem(migratedFlag, '1');
+        writeStorage(STORAGE_KEYS.users, loaded);
+      }
+      const superAdminFlag = 'smpn1_superadmin_seeded';
+      if (!localStorage.getItem(superAdminFlag)) {
+        const hasSuper = loaded.some(u => u.username.toLowerCase() === 'super admin');
+        if (!hasSuper) {
+          loaded = [
+            {
+              id: 'u_superadmin',
+              username: 'Super Admin',
+              password: 'speradmin@123',
+              name: 'Super Admin',
+              email: 'superadmin@smpn1.sch.id',
+              role: 'admin',
+              isActive: true,
+              status: 'Aktif',
+              createdAt: '2025-07-01T07:00:00.000Z',
+            },
+            ...loaded,
+          ];
+          writeStorage(STORAGE_KEYS.users, loaded);
+        }
+        localStorage.setItem(superAdminFlag, '1');
+      }
+    } catch {
+      // Ignore storage error
+    }
+    return loaded;
+  });
   const [students, setStudents] = useState<Student[]>(() => readStorage(STORAGE_KEYS.students, INITIAL_STUDENTS));
   const [teachers, setTeachers] = useState<Teacher[]>(() => readStorage(STORAGE_KEYS.teachers, INITIAL_TEACHERS));
   const [schoolClasses, setSchoolClasses] = useState<SchoolClass[]>(() => readStorage(STORAGE_KEYS.schoolClasses, INITIAL_SCHOOL_CLASSES));
@@ -919,7 +955,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   );
 
   const login = useCallback(
-    (username: string, password: string): { ok: boolean; error?: string } => {
+    (username: string, password: string): { ok: boolean; error?: string; mustChangePassword?: boolean } => {
       if (lockoutUntil > Date.now()) {
         const sec = Math.ceil((lockoutUntil - Date.now()) / 1000);
         return { ok: false, error: `Terlalu banyak percobaan gagal. Tunggu ${sec} detik lagi.` };
@@ -934,15 +970,21 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         }
         return { ok: false, error: `Username atau password salah. Sisa percobaan: ${MAX_LOGIN_ATTEMPTS - nextAttempts}x.` };
       }
-      if (!found.isActive) {
+      const effStatus = found.status || (found.isActive ? 'Aktif' : 'Nonaktif');
+      if (effStatus === 'Nonaktif') {
         return { ok: false, error: 'Akun ini sedang dinonaktifkan oleh Administrator.' };
       }
+      if (effStatus === 'Menunggu Aktivasi') {
+        return { ok: false, error: 'Akun ini masih Menunggu Aktivasi dan belum dapat digunakan. Hubungi Administrator.' };
+      }
+      const nowIso = new Date().toISOString();
+      setUsers(prev => prev.map(u => (u.id === found.id ? { ...u, lastLoginAt: nowIso } : u)));
       setLoginAttempts(0);
       setLockoutUntil(0);
       setCurrentUserId(found.id);
       setActiveModule('dashboard');
       logActivity('Login', 'Autentikasi', `${found.name} masuk sebagai ${found.role}`, found);
-      return { ok: true };
+      return { ok: true, mustChangePassword: Boolean(found.mustChangePassword) };
     },
     [lockoutUntil, loginAttempts, users, logActivity]
   );
@@ -1690,30 +1732,94 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   }, [logActivity]);
 
   const addUserAccount = useCallback((data: Omit<UserAccount, 'id' | 'createdAt'>) => {
-    if (users.some(u => u.username.toLowerCase() === data.username.trim().toLowerCase())) {
+    if (currentUser?.role !== 'admin') {
+      return { ok: false, error: 'Hanya Administrator yang dapat menambah akun baru.' };
+    }
+    const cleanUsername = data.username.trim();
+    if (!cleanUsername) return { ok: false, error: 'Username wajib diisi.' };
+    if (users.some(u => u.username.toLowerCase() === cleanUsername.toLowerCase())) {
       return { ok: false, error: 'Username sudah digunakan.' };
     }
-    const created: UserAccount = { ...data, username: data.username.trim(), id: uid('u'), createdAt: new Date().toISOString() };
+    const resolvedStatus = data.status || (data.isActive ? 'Aktif' : 'Nonaktif');
+    const created: UserAccount = {
+      ...data,
+      username: cleanUsername,
+      status: resolvedStatus,
+      isActive: resolvedStatus === 'Aktif',
+      id: uid('u'),
+      createdAt: new Date().toISOString(),
+    };
     setUsers(prev => [...prev, created]);
-    logActivity('Tambah', 'Manajemen Akun', `Menambahkan akun "${created.username}" (${created.role})`);
+    logActivity('Tambah', 'Manajemen Akun', `Menambahkan akun "${created.username}" (${created.name} — ${created.role})`);
     return { ok: true };
-  }, [users, logActivity]);
+  }, [currentUser, users, logActivity]);
 
   const updateUserAccount = useCallback((id: string, data: Partial<Omit<UserAccount, 'id' | 'createdAt'>>) => {
+    if (currentUser?.role !== 'admin') {
+      return { ok: false, error: 'Hanya Administrator yang dapat mengubah akun pengguna.' };
+    }
     if (data.username && users.some(u => u.id !== id && u.username.toLowerCase() === data.username!.trim().toLowerCase())) {
       return { ok: false, error: 'Username sudah digunakan akun lain.' };
     }
-    setUsers(prev => prev.map(u => (u.id === id ? { ...u, ...data } : u)));
-    logActivity('Edit', 'Manajemen Akun', `Memperbarui akun "${data.username || id}"`);
+    const target = users.find(u => u.id === id);
+    if (id === currentUser?.id && data.role && data.role !== currentUser.role) {
+      return { ok: false, error: 'Tidak dapat mengubah role akun yang sedang Anda gunakan.' };
+    }
+    setUsers(prev =>
+      prev.map(u => {
+        if (u.id !== id) return u;
+        const resolvedStatus =
+          data.status ?? (typeof data.isActive === 'boolean' ? (data.isActive ? 'Aktif' : 'Nonaktif') : u.status || (u.isActive ? 'Aktif' : 'Nonaktif'));
+        return {
+          ...u,
+          ...data,
+          username: data.username ? data.username.trim() : u.username,
+          status: resolvedStatus,
+          isActive: resolvedStatus === 'Aktif',
+        };
+      })
+    );
+    logActivity('Edit', 'Manajemen Akun', `Memperbarui akun "${data.username || target?.username || id}" (${target?.name || ''})`);
     return { ok: true };
-  }, [users, logActivity]);
+  }, [users, currentUser, logActivity]);
 
   const deleteUserAccount = useCallback((id: string) => {
+    if (currentUser?.role !== 'admin') {
+      return { ok: false, error: 'Hanya Administrator yang dapat menghapus akun pengguna.' };
+    }
     if (id === currentUser?.id) return { ok: false, error: 'Tidak dapat menghapus akun yang sedang login.' };
+    const target = users.find(u => u.id === id);
     setUsers(prev => prev.filter(u => u.id !== id));
-    logActivity('Hapus', 'Manajemen Akun', `Menghapus akun pengguna`);
+    logActivity(
+      'Hapus',
+      'Manajemen Akun',
+      `Menghapus akun "${target?.username || id}" (${target?.name || 'Pengguna'} — ${target?.role || '-'})`
+    );
     return { ok: true };
-  }, [currentUser, logActivity]);
+  }, [currentUser, users, logActivity]);
+
+  const resetUserPassword = useCallback((id: string, tempPassword: string) => {
+    if (currentUser?.role !== 'admin') {
+      return { ok: false, error: 'Hanya Administrator yang dapat mereset password pengguna.' };
+    }
+    if (!tempPassword || tempPassword.length < 6) {
+      return { ok: false, error: 'Password sementara minimal 6 karakter.' };
+    }
+    const target = users.find(u => u.id === id);
+    if (!target) return { ok: false, error: 'Akun tidak ditemukan.' };
+    setUsers(prev =>
+      prev.map(u => (u.id === id ? { ...u, password: tempPassword, mustChangePassword: true } : u))
+    );
+    logActivity('Edit', 'Manajemen Akun', `Reset password untuk akun "${target.username}" (${target.name})`);
+    pushNotification(
+      'pengumuman',
+      'Reset Password Berhasil',
+      `Password sementara telah dibuat untuk akun "${target.username}". Pengguna wajib mengganti password saat login berikutnya.`,
+      'akun',
+      ['admin']
+    );
+    return { ok: true };
+  }, [currentUser, users, logActivity, pushNotification]);
 
   const updateMyProfile = useCallback((patch: {
     name?: string;
@@ -1725,8 +1831,14 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     notifPrefs?: NotificationPreferences;
   }) => {
     if (!currentUser) return { ok: false, error: 'Tidak ada sesi pengguna aktif.' };
-    setUsers(prev => prev.map(u => (u.id === currentUser.id ? { ...u, ...patch } : u)));
-    logActivity('Edit', 'Profil Saya', 'Memperbarui profil akun pengguna');
+    setUsers(prev =>
+      prev.map(u =>
+        u.id === currentUser.id
+          ? { ...u, ...patch, ...(patch.password ? { mustChangePassword: false } : {}) }
+          : u
+      )
+    );
+    logActivity('Edit', 'Profil Saya', patch.password ? 'Mengganti password akun pengguna' : 'Memperbarui profil akun pengguna');
     return { ok: true };
   }, [currentUser, logActivity]);
 
@@ -2150,7 +2262,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         createChatThread, sendChatMessage, markThreadRead,
         visibleNotifications, unreadNotifCount, pushNotification, markNotificationRead, markAllNotificationsRead, deleteNotification,
         addQuizHistory,
-        addUserAccount, updateUserAccount, deleteUserAccount,
+        addUserAccount, updateUserAccount, deleteUserAccount, resetUserPassword,
         exportBackupSnapshot, importBackupSnapshot, resetData,
       }}
     >

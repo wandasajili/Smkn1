@@ -23,16 +23,21 @@ export default function PortalOrtu() {
   } = useApp();
 
   const isParent = currentUser?.role === 'ortu';
+  const availableStudents = useMemo(() => {
+    if (!isParent) return students;
+    const ids = new Set<string>(currentUser?.linkedStudentIds || []);
+    if (currentUser?.linkedStudentId) ids.add(currentUser.linkedStudentId);
+    if (ids.size === 0) return [];
+    return students.filter(s => ids.has(s.id));
+  }, [isParent, currentUser, students]);
+
   const [selectedStudentId, setSelectedStudentId] = useState<string>(
-    currentUser?.linkedStudentId || students[0]?.id || ''
+    availableStudents[0]?.id || currentUser?.linkedStudentId || students[0]?.id || ''
   );
 
   const student = useMemo(() => {
-    if (isParent && currentUser?.linkedStudentId) {
-      return students.find(s => s.id === currentUser.linkedStudentId) || students[0];
-    }
-    return students.find(s => s.id === selectedStudentId) || students[0];
-  }, [isParent, currentUser, students, selectedStudentId]);
+    return availableStudents.find(s => s.id === selectedStudentId) || availableStudents[0];
+  }, [availableStudents, selectedStudentId]);
 
   const homeroomTeacher = useMemo(
     () => teachers.find(t => t.homeroomClass === student?.class) || teachers[0],
@@ -100,13 +105,13 @@ export default function PortalOrtu() {
       title="Portal Orang Tua"
       subtitle="Pantau kehadiran, nilai rapor, peminjaman buku, dan komunikasi langsung dengan wali kelas"
       action={
-        !isParent ? (
+        !isParent || availableStudents.length > 1 ? (
           <select
             value={student.id}
             onChange={e => setSelectedStudentId(e.target.value)}
             className={`${inputClass} w-64`}
           >
-            {students.map(s => (
+            {availableStudents.map(s => (
               <option key={s.id} value={s.id}>
                 {s.name} (Kelas {s.class})
               </option>

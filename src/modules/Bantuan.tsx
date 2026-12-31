@@ -32,10 +32,10 @@ const FAQS = [
 ];
 
 const DEMO_ACCOUNTS = [
-  { role: 'Administrator', user: 'admin', pass: 'password123', access: 'Akses penuh seluruh modul & manajemen akun' },
-  { role: 'Guru', user: 'guru', pass: 'password123', access: 'Jadwal, absensi, nilai, tugas, ujian, prestasi, BK, berita' },
-  { role: 'Siswa', user: 'siswa', pass: 'password123', access: 'Jadwal, nilai, tugas, ekskul, perpus, kuis, surat, saran' },
-  { role: 'Orang Tua', user: 'ortu', pass: 'password123', access: 'Portal anak, nilai, kedisiplinan, SPP, surat, pesan wali kelas' },
+  { role: 'Administrator', user: 'admin', pass: 'admin@123', access: 'Akses penuh seluruh modul & manajemen akun' },
+  { role: 'Guru', user: 'guru', pass: 'admin@123', access: 'Jadwal, absensi, nilai, tugas, ujian, prestasi, BK, berita' },
+  { role: 'Siswa', user: 'siswa', pass: 'admin@123', access: 'Jadwal, nilai, tugas, ekskul, perpus, kuis, surat, saran' },
+  { role: 'Orang Tua', user: 'ortu', pass: 'admin@123', access: 'Portal anak, nilai, kedisiplinan, SPP, surat, pesan wali kelas' },
 ];
 
 export default function Bantuan() {

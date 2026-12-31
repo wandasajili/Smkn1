@@ -256,9 +256,20 @@ export const INITIAL_STUDENTS: Student[] = STUDENT_NAMES.map((item, idx) => {
 
 export const INITIAL_USERS: UserAccount[] = [
   {
+    id: 'u_superadmin',
+    username: 'Super Admin',
+    password: 'speradmin@123',
+    name: 'Super Admin',
+    email: 'superadmin@smpn1.sch.id',
+    role: 'admin',
+    isActive: true,
+    status: 'Aktif',
+    createdAt: '2025-07-01T07:00:00.000Z',
+  },
+  {
     id: 'u_admin',
     username: 'admin',
-    password: 'password123',
+    password: 'admin@123',
     name: 'Administrator Sekolah',
     email: 'admin@smpn1.sch.id',
     role: 'admin',
@@ -268,7 +279,7 @@ export const INITIAL_USERS: UserAccount[] = [
   {
     id: 'u_guru1',
     username: 'guru',
-    password: 'password123',
+    password: 'admin@123',
     name: 'Drs. Budi Santoso, M.Pd',
     email: 'budi.santoso@smpn1.sch.id',
     role: 'guru',
@@ -279,7 +290,7 @@ export const INITIAL_USERS: UserAccount[] = [
   {
     id: 'u_siswa1',
     username: 'siswa',
-    password: 'password123',
+    password: 'admin@123',
     name: 'Aditya Pratama',
     email: 'aditya.7a@smpn1.sch.id',
     role: 'siswa',
@@ -290,7 +301,7 @@ export const INITIAL_USERS: UserAccount[] = [
   {
     id: 'u_ortu1',
     username: 'ortu',
-    password: 'password123',
+    password: 'admin@123',
     name: 'Hendra Pratama',
     email: 'hendra.pratama@gmail.com',
     role: 'ortu',
@@ -301,7 +312,7 @@ export const INITIAL_USERS: UserAccount[] = [
   {
     id: 'u_guru2',
     username: 'siti.guru',
-    password: 'password123',
+    password: 'admin@123',
     name: 'Siti Aminah, M.Pd',
     email: 'siti.aminah@smpn1.sch.id',
     role: 'guru',
