@@ -1,0 +1,6 @@
+{
+  "name": "SI Sekolah SMPN 1",
+  "description": "Sistem Informasi Sekolah Terintegrasi untuk SMP Negeri 1",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
