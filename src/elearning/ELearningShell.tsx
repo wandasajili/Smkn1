@@ -13,6 +13,7 @@ import {
   GraduationCap,
   Home,
   Layers,
+  LogOut,
   Menu,
   MessageSquare,
   Moon,
@@ -90,6 +91,7 @@ export function ELearningShell() {
     theme,
     toggleTheme,
     navigate,
+    logout,
     visibleNotifications,
     unreadNotifCount,
     markNotificationRead,
@@ -164,23 +166,33 @@ export function ELearningShell() {
         })}
       </nav>
 
-      {/* Bottom Return Button (replaces fake Upgrade to Premium card) */}
+      {/* Bottom Session Actions */}
       <div className="p-4">
-        <div className="p-4 rounded-2xl bg-white/12 backdrop-blur-xs border border-white/15 space-y-3">
+        <div className="p-4 rounded-2xl bg-white/12 backdrop-blur-xs border border-white/15 space-y-2.5">
           <div>
-            <p className="text-xs font-bold text-white">Portal Utama Sekolah</p>
+            <p className="text-xs font-bold text-white">Portal E-Learning</p>
             <p className="text-[11px] text-blue-100/90 mt-0.5 leading-snug">
-              Kembali ke seluruh modul administrasi SI Sekolah SMP Negeri 1.
+              Keluar untuk kembali ke halaman pilihan login portal.
             </p>
           </div>
           <button
             type="button"
-            onClick={() => navigate('dashboard')}
+            onClick={logout}
             className="w-full inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-white hover:bg-blue-50 text-blue-700 text-xs font-bold shadow-xs transition-colors cursor-pointer"
           >
-            <ArrowLeft size={14} />
-            Kembali ke SI Sekolah
+            <LogOut size={14} />
+            Keluar (Logout)
           </button>
+          {role === 'admin' && (
+            <button
+              type="button"
+              onClick={() => navigate('dashboard')}
+              className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white/95 text-[11px] font-semibold transition-colors cursor-pointer"
+            >
+              <ArrowLeft size={12} />
+              Buka Sistem Sekolah
+            </button>
+          )}
         </div>
       </div>
     </div>

@@ -332,7 +332,8 @@ interface AppContextValue {
   isLoggingOut: boolean;
   loginAttempts: number;
   lockoutRemainingSec: number;
-  login: (username: string, password: string) => { ok: boolean; error?: string; mustChangePassword?: boolean };
+  loginPortal: 'sekolah' | 'elearning';
+  login: (username: string, password: string, portal?: 'sekolah' | 'elearning') => { ok: boolean; error?: string; mustChangePassword?: boolean };
   logout: () => void;
 
   // Bookmarks
@@ -890,7 +891,21 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
 
   const currentUser = currentUserId ? users.find(u => u.id === currentUserId && u.isActive) || null : null;
 
-  const [activeModule, setActiveModule] = useState<ModuleId>('dashboard');
+  const [loginPortal, setLoginPortal] = useState<'sekolah' | 'elearning'>(() => {
+    try {
+      const saved = localStorage.getItem('smpn1_login_portal');
+      return saved === 'elearning' ? 'elearning' : 'sekolah';
+    } catch {
+      return 'sekolah';
+    }
+  });
+  const [activeModule, setActiveModule] = useState<ModuleId>(() => {
+    try {
+      return localStorage.getItem('smpn1_login_portal') === 'elearning' ? 'elearning' : 'dashboard';
+    } catch {
+      return 'dashboard';
+    }
+  });
   const [navPayload, setNavPayload] = useState<NavigationPayload | null>(null);
   const allowedModules = currentUser ? ROLE_ALLOWED_MODULES[currentUser.role] : [];
 
@@ -955,7 +970,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   );
 
   const login = useCallback(
-    (username: string, password: string): { ok: boolean; error?: string; mustChangePassword?: boolean } => {
+    (username: string, password: string, portal: 'sekolah' | 'elearning' = 'sekolah'): { ok: boolean; error?: string; mustChangePassword?: boolean } => {
       if (lockoutUntil > Date.now()) {
         const sec = Math.ceil((lockoutUntil - Date.now()) / 1000);
         return { ok: false, error: `Terlalu banyak percobaan gagal. Tunggu ${sec} detik lagi.` };
@@ -982,8 +997,19 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
       setLoginAttempts(0);
       setLockoutUntil(0);
       setCurrentUserId(found.id);
-      setActiveModule('dashboard');
-      logActivity('Login', 'Autentikasi', `${found.name} masuk sebagai ${found.role}`, found);
+      setLoginPortal(portal);
+      try {
+        localStorage.setItem('smpn1_login_portal', portal);
+      } catch {
+        // Ignore storage error
+      }
+      setActiveModule(portal === 'elearning' ? 'elearning' : 'dashboard');
+      logActivity(
+        'Login',
+        'Autentikasi',
+        `${found.name} masuk ke ${portal === 'elearning' ? 'Portal E-Learning' : 'Sistem Sekolah'} sebagai ${found.role}`,
+        found
+      );
       return { ok: true, mustChangePassword: Boolean(found.mustChangePassword) };
     },
     [lockoutUntil, loginAttempts, users, logActivity]
@@ -998,7 +1024,9 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         logActivity('Logout', 'Autentikasi', `${actor.name} keluar dari sistem`, actor);
       }
       localStorage.removeItem(STORAGE_KEYS.currentUserId);
+      localStorage.removeItem('smpn1_login_portal');
       setCurrentUserId(null);
+      setLoginPortal('sekolah');
       setActiveModule('dashboard');
       setNavPayload(null);
       setIsLoggingOut(false);
@@ -2212,7 +2240,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         dashboardLayout, updateDashboardLayout, resetDashboardLayout,
         notFoundRoute, triggerNotFound, clearNotFound,
         activeModule, navPayload, navigate, clearNavPayload, allowedModules,
-        currentUser, isLoggingOut, loginAttempts, lockoutRemainingSec, login, logout,
+        currentUser, isLoggingOut, loginAttempts, lockoutRemainingSec, loginPortal, login, logout,
         bookmarks, toggleMenuBookmark, toggleNewsBookmark, toggleBookBookmark,
         users, students, teachers, schoolClasses, subjectItems, academicYears, activeAcademicYear,
         extracurriculars, assignments, exams, achievements, violations, counselingRecords,

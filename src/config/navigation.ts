@@ -111,15 +111,6 @@ export const NAV_ITEMS: NavItemConfig[] = [
     helpSummary: 'Asisten percakapan pintar berbasis data sekolah lokal untuk analisis akademik, kehadiran, keuangan SPP, fasilitas, dan rekomendasi tindakan.',
   },
   {
-    id: 'elearning',
-    label: 'Portal E-Learning',
-    shortLabel: 'LMS',
-    icon: GraduationCap,
-    group: 'Utama',
-    shortcut: 'G L',
-    helpSummary: 'Ruang pembelajaran digital mandiri lengkap dengan sidebar khusus: kelas online, materi, video, modul, tugas, ujian, forum, absensi, e-book, dan sertifikat.',
-  },
-  {
     id: 'profil',
     label: 'Profil Sekolah',
     shortLabel: 'Profil',
