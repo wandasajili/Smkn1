@@ -60,6 +60,10 @@ export const MODULE_LABELS_EN: Record<ModuleId, string> = {
   kesehatan_sistem: 'System Health',
   tampilan: 'Appearance Settings',
   bantuan: 'Help Center',
+  ai_assistant: 'AI School Assistant',
+  executive_dashboard: 'Executive Dashboard',
+  command_center: 'Digital Command Center',
+  elearning: 'E-Learning Portal',
 };
 
 export const GROUP_LABELS_EN: Record<string, string> = {

@@ -213,7 +213,7 @@ export type ResettableModule =
 
 export const ROLE_ALLOWED_MODULES: Record<UserRole, ModuleId[]> = {
   admin: [
-    'dashboard', 'profil', 'favorit', 'asisten', 'papan_pengumuman',
+    'dashboard', 'elearning', 'executive_dashboard', 'command_center', 'ai_assistant', 'profil', 'favorit', 'asisten', 'papan_pengumuman',
     'kelas', 'mapel', 'tahun_ajaran', 'siswa', 'guru', 'inventaris', 'buku_tamu',
     'kenaikan_kelas', 'alumni', 'mutasi_siswa', 'ruang_kelas', 'pinjam_fasilitas',
     'jadwal', 'absensi', 'nilai', 'tugas', 'ujian', 'prestasi', 'kedisiplinan', 'bk', 'ekskul', 'kalender',
@@ -223,7 +223,7 @@ export const ROLE_ALLOWED_MODULES: Record<UserRole, ModuleId[]> = {
     'laporan', 'akun', 'aktivitas', 'profil_saya', 'kesehatan_sistem', 'tampilan', 'bantuan',
   ],
   guru: [
-    'dashboard', 'profil', 'favorit', 'asisten', 'papan_pengumuman',
+    'dashboard', 'elearning', 'command_center', 'ai_assistant', 'profil', 'favorit', 'asisten', 'papan_pengumuman',
     'buku_tamu', 'ruang_kelas', 'pinjam_fasilitas',
     'jadwal', 'absensi', 'nilai', 'tugas', 'ujian', 'prestasi', 'kedisiplinan', 'bk', 'ekskul', 'kalender',
     'analitik_siswa', 'monitor_absensi', 'kegiatan', 'remedial', 'bank_soal', 'perkembangan_siswa', 'konsultasi_guru',
@@ -232,7 +232,7 @@ export const ROLE_ALLOWED_MODULES: Record<UserRole, ModuleId[]> = {
     'laporan', 'profil_saya', 'tampilan', 'bantuan',
   ],
   siswa: [
-    'dashboard', 'profil', 'favorit', 'asisten', 'papan_pengumuman',
+    'dashboard', 'elearning', 'ai_assistant', 'profil', 'favorit', 'asisten', 'papan_pengumuman',
     'jadwal', 'nilai', 'tugas', 'ujian', 'prestasi', 'kedisiplinan', 'ekskul', 'kalender',
     'kegiatan', 'perkembangan_siswa',
     'pengumuman', 'perpus', 'kuis', 'surat', 'fasilitas', 'saran', 'dokumen',
@@ -240,7 +240,7 @@ export const ROLE_ALLOWED_MODULES: Record<UserRole, ModuleId[]> = {
     'profil_saya', 'tampilan', 'bantuan',
   ],
   ortu: [
-    'dashboard', 'profil', 'favorit', 'asisten', 'papan_pengumuman',
+    'dashboard', 'elearning', 'ai_assistant', 'profil', 'favorit', 'asisten', 'papan_pengumuman',
     'portal', 'nilai', 'ujian', 'prestasi', 'kedisiplinan', 'kalender',
     'kegiatan', 'perkembangan_siswa', 'konsultasi_guru',
     'pengumuman', 'pesan', 'ppdb', 'surat', 'fasilitas', 'spp', 'saran', 'dokumen',
@@ -568,6 +568,13 @@ interface AppContextValue {
 
   visibleNotifications: NotificationItem[];
   unreadNotifCount: number;
+  pushNotification: (
+    type: NotificationType,
+    title: string,
+    message: string,
+    targetModule: ModuleId,
+    targetRoles?: UserRole[]
+  ) => void;
   markNotificationRead: (id: string) => void;
   markAllNotificationsRead: () => void;
   deleteNotification: (id: string) => void;
@@ -2141,7 +2148,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         addBook, updateBook, deleteBook, borrowBook, returnBook,
         addCalendarEvent, updateCalendarEvent, deleteCalendarEvent,
         createChatThread, sendChatMessage, markThreadRead,
-        visibleNotifications, unreadNotifCount, markNotificationRead, markAllNotificationsRead, deleteNotification,
+        visibleNotifications, unreadNotifCount, pushNotification, markNotificationRead, markAllNotificationsRead, deleteNotification,
         addQuizHistory,
         addUserAccount, updateUserAccount, deleteUserAccount,
         exportBackupSnapshot, importBackupSnapshot, resetData,

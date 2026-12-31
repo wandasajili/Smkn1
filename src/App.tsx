@@ -79,6 +79,17 @@ import { ProfilSaya } from './modules/ProfilSaya';
 import { KesehatanSistem } from './modules/KesehatanSistem';
 import { PusatCetak } from './modules/PusatCetak';
 
+// Intelligent Assistant, Executive & Command Center (Features 86–88)
+import AISchoolAssistant from './modules/AISchoolAssistant';
+import ExecutiveDashboard from './modules/ExecutiveDashboard';
+import DigitalCommandCenter from './modules/DigitalCommandCenter';
+
+// Dedicated E-Learning (LMS) Portal (Features 86–105)
+import { ELearningProvider } from './elearning/ELearningContext';
+import { ELearningShell } from './elearning/ELearningShell';
+
+const ELearningFallback = () => null;
+
 const MODULE_COMPONENTS: Record<ModuleId, ComponentType> = {
   dashboard: Dashboard,
   profil: ProfilSekolah,
@@ -137,6 +148,10 @@ const MODULE_COMPONENTS: Record<ModuleId, ComponentType> = {
   profil_saya: ProfilSaya,
   kesehatan_sistem: KesehatanSistem,
   pusat_cetak: PusatCetak,
+  ai_assistant: AISchoolAssistant,
+  executive_dashboard: ExecutiveDashboard,
+  command_center: DigitalCommandCenter,
+  elearning: ELearningFallback,
 };
 
 function AppShell() {
@@ -188,6 +203,18 @@ function AppShell() {
           transition={{ duration: 0.25 }}
         >
           <LoginScreen />
+        </motion.div>
+      ) : safeModule === 'elearning' && !notFoundRoute ? (
+        <motion.div
+          key="elearning-shell"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: isLoggingOut ? 0 : 1, scale: isLoggingOut ? 0.99 : 1 }}
+          transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+        >
+          <ELearningProvider>
+            <ELearningShell />
+          </ELearningProvider>
+          <CommandPalette open={cmdOpen} onClose={() => setCmdOpen(false)} />
         </motion.div>
       ) : (
         <motion.div

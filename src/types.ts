@@ -63,7 +63,11 @@ export type ModuleId =
   | 'konsultasi_guru'
   | 'profil_saya'
   | 'kesehatan_sistem'
-  | 'pusat_cetak';
+  | 'pusat_cetak'
+  | 'ai_assistant'
+  | 'executive_dashboard'
+  | 'command_center'
+  | 'elearning';
 
 export type AccentColor = 'blue' | 'indigo' | 'emerald' | 'teal' | 'rose' | 'amber';
 export type FontSizeOption = 'small' | 'normal' | 'large';
